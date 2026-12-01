@@ -21,6 +21,7 @@ class Consultation {
         AND consultation_date = ? 
         AND time_slot = ? 
         AND status IN ('pending', 'confirmed')
+        AND is_archived = 0
       LIMIT 1
     `;
     const [rows] = await db.query(sql, [faculty_id, consultation_date, time_slot]);
@@ -33,6 +34,7 @@ class Consultation {
       WHERE faculty_id = ? 
         AND consultation_date = ? 
         AND status IN ('pending', 'confirmed')
+        AND is_archived = 0
     `;
     const [rows] = await db.query(sql, [faculty_id, consultation_date]);
     return rows.map(r => r.time_slot);
@@ -48,7 +50,7 @@ class Consultation {
       JOIN users u ON c.faculty_id = u.id
       LEFT JOIN faculty_profiles fp ON u.id = fp.user_id
       LEFT JOIN consultation_reviews cr ON c.id = cr.consultation_id
-      WHERE c.student_id = ?
+      WHERE c.student_id = ? AND c.is_archived = 0
       ORDER BY c.created_at DESC
     `;
     const [rows] = await db.query(sql, [student_id]);
@@ -63,7 +65,7 @@ class Consultation {
       FROM consultations c
       JOIN users s ON c.student_id = s.id
       LEFT JOIN consultation_reviews cr ON c.id = cr.consultation_id
-      WHERE c.faculty_id = ?
+      WHERE c.faculty_id = ? AND c.is_archived = 0
       ORDER BY c.created_at DESC
     `;
     const [rows] = await db.query(sql, [faculty_id]);
@@ -92,17 +94,18 @@ class Consultation {
     await db.query(sql, [status, faculty_notes || null, id]);
   }
 
+  // Soft Delete (Archive instead of permanent DELETE)
   static async deleteById(id, userId, role) {
     let sql = '';
     let params = [];
     if (role === 'student') {
-      sql = 'DELETE FROM consultations WHERE id = ? AND student_id = ?';
+      sql = 'UPDATE consultations SET is_archived = 1, archived_at = NOW() WHERE id = ? AND student_id = ?';
       params = [id, userId];
     } else if (role === 'faculty') {
-      sql = 'DELETE FROM consultations WHERE id = ? AND faculty_id = ?';
+      sql = 'UPDATE consultations SET is_archived = 1, archived_at = NOW() WHERE id = ? AND faculty_id = ?';
       params = [id, userId];
     } else if (role === 'admin') {
-      sql = 'DELETE FROM consultations WHERE id = ?';
+      sql = 'UPDATE consultations SET is_archived = 1, archived_at = NOW() WHERE id = ?';
       params = [id];
     }
     const [result] = await db.query(sql, params);
@@ -110,13 +113,13 @@ class Consultation {
   }
 
   static async getMetrics(userId, role) {
-    let whereClause = '';
+    let whereClause = 'WHERE is_archived = 0';
     let params = [];
     if (role === 'student') {
-      whereClause = 'WHERE student_id = ?';
+      whereClause = 'WHERE student_id = ? AND is_archived = 0';
       params = [userId];
     } else if (role === 'faculty') {
-      whereClause = 'WHERE faculty_id = ?';
+      whereClause = 'WHERE faculty_id = ? AND is_archived = 0';
       params = [userId];
     }
 

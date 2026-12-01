@@ -8,6 +8,7 @@ const Notification = require('./models/Notification');
 const authRoutes = require('./routes/authRoutes');
 const facultyRoutes = require('./routes/facultyRoutes');
 const consultationRoutes = require('./routes/consultationRoutes');
+const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -55,6 +56,7 @@ app.use(async (req, res, next) => {
 app.use('/', authRoutes);
 app.use('/', facultyRoutes);
 app.use('/', consultationRoutes);
+app.use('/', adminRoutes);
 
 app.get('/', (req, res) => res.redirect('/login'));
 

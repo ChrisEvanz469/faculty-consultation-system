@@ -10,7 +10,7 @@ class Faculty {
       FROM users u
       LEFT JOIN faculty_profiles fp ON u.id = fp.user_id
       LEFT JOIN consultation_reviews cr ON u.id = cr.faculty_id
-      WHERE u.role = 'faculty'
+      WHERE u.role = 'faculty' AND u.is_archived = 0
       GROUP BY u.id, u.id_number, u.full_name, u.email, u.department,
                fp.office_location, fp.consultation_mode, fp.meeting_link
       ORDER BY u.full_name ASC
@@ -19,7 +19,7 @@ class Faculty {
 
     for (let f of rows) {
       const [slots] = await db.query(
-        'SELECT id, day_of_week, TIME_FORMAT(start_time, "%h:%i %p") as start_time, TIME_FORMAT(end_time, "%h:%i %p") as end_time, max_students FROM availability_slots WHERE faculty_id = ? AND is_active = TRUE ORDER BY FIELD(day_of_week, "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"), start_time ASC',
+        'SELECT id, day_of_week, TIME_FORMAT(start_time, "%h:%i %p") as start_time, TIME_FORMAT(end_time, "%h:%i %p") as end_time, max_students FROM availability_slots WHERE faculty_id = ? AND is_active = TRUE AND is_archived = 0 ORDER BY FIELD(day_of_week, "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"), start_time ASC',
         [f.id]
       );
       f.slots = slots;
@@ -38,7 +38,7 @@ class Faculty {
       FROM users u
       LEFT JOIN faculty_profiles fp ON u.id = fp.user_id
       LEFT JOIN consultation_reviews cr ON u.id = cr.faculty_id
-      WHERE u.id = ? AND u.role = 'faculty'
+      WHERE u.id = ? AND u.role = 'faculty' AND u.is_archived = 0
       GROUP BY u.id, u.id_number, u.full_name, u.email, u.department,
                fp.office_location, fp.consultation_mode, fp.meeting_link
     `;
@@ -47,7 +47,7 @@ class Faculty {
 
     const faculty = rows[0];
     const [slots] = await db.query(
-      'SELECT id, day_of_week, TIME_FORMAT(start_time, "%h:%i %p") as start_time, TIME_FORMAT(end_time, "%h:%i %p") as end_time, max_students FROM availability_slots WHERE faculty_id = ? AND is_active = TRUE ORDER BY FIELD(day_of_week, "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"), start_time ASC',
+      'SELECT id, day_of_week, TIME_FORMAT(start_time, "%h:%i %p") as start_time, TIME_FORMAT(end_time, "%h:%i %p") as end_time, max_students FROM availability_slots WHERE faculty_id = ? AND is_active = TRUE AND is_archived = 0 ORDER BY FIELD(day_of_week, "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"), start_time ASC',
       [faculty.id]
     );
     faculty.slots = slots;
@@ -66,7 +66,7 @@ class Faculty {
       FROM availability_slots a
       JOIN users u ON a.faculty_id = u.id
       LEFT JOIN faculty_profiles fp ON u.id = fp.user_id
-      WHERE a.is_active = TRUE
+      WHERE a.is_active = TRUE AND a.is_archived = 0 AND u.is_archived = 0
       ORDER BY FIELD(a.day_of_week, 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'), a.start_time ASC
     `;
     const [rows] = await db.query(sql);
@@ -91,14 +91,19 @@ class Faculty {
 
   static async addSlot({ faculty_id, day_of_week, start_time, end_time, max_students }) {
     const sql = `
-      INSERT INTO availability_slots (faculty_id, day_of_week, start_time, end_time, max_students, is_active)
-      VALUES (?, ?, ?, ?, ?, TRUE)
+      INSERT INTO availability_slots (faculty_id, day_of_week, start_time, end_time, max_students, is_active, is_archived)
+      VALUES (?, ?, ?, ?, ?, TRUE, 0)
     `;
     await db.query(sql, [faculty_id, day_of_week, start_time, end_time, max_students || 4]);
   }
 
+  // Soft Delete (Archive instead of permanent DELETE)
   static async deleteSlot(slot_id, faculty_id) {
-    const sql = `DELETE FROM availability_slots WHERE id = ? AND faculty_id = ?`;
+    const sql = `
+      UPDATE availability_slots 
+      SET is_archived = 1, is_active = FALSE, archived_at = NOW() 
+      WHERE id = ? AND faculty_id = ?
+    `;
     await db.query(sql, [slot_id, faculty_id]);
   }
 
