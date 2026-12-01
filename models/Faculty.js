@@ -107,6 +107,29 @@ class Faculty {
     await db.query(sql, [slot_id, faculty_id]);
   }
 
+  static async getArchivedSlots(faculty_id) {
+    const sql = `
+      SELECT id, day_of_week, 
+             TIME_FORMAT(start_time, "%h:%i %p") AS start_time, 
+             TIME_FORMAT(end_time, "%h:%i %p") AS end_time, 
+             max_students, archived_at
+      FROM availability_slots
+      WHERE faculty_id = ? AND is_archived = 1
+      ORDER BY archived_at DESC
+    `;
+    const [rows] = await db.query(sql, [faculty_id]);
+    return rows;
+  }
+
+  static async restoreSlot(slot_id, faculty_id) {
+    const sql = `
+      UPDATE availability_slots
+      SET is_archived = 0, is_active = TRUE, archived_at = NULL
+      WHERE id = ? AND faculty_id = ?
+    `;
+    await db.query(sql, [slot_id, faculty_id]);
+  }
+
   static async updateProfile(user_id, { office_location, consultation_mode, meeting_link }) {
     const sql = `
       INSERT INTO faculty_profiles (user_id, office_location, consultation_mode, meeting_link)

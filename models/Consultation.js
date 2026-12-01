@@ -112,6 +112,51 @@ class Consultation {
     return result.affectedRows > 0;
   }
 
+  static async getArchivedByStudent(student_id) {
+    const sql = `
+      SELECT c.*, 
+             u.full_name AS faculty_name, u.email AS faculty_email, u.department AS faculty_dept,
+             fp.office_location, fp.consultation_mode
+      FROM consultations c
+      JOIN users u ON c.faculty_id = u.id
+      LEFT JOIN faculty_profiles fp ON u.id = fp.user_id
+      WHERE c.student_id = ? AND c.is_archived = 1
+      ORDER BY c.archived_at DESC
+    `;
+    const [rows] = await db.query(sql, [student_id]);
+    return rows;
+  }
+
+  static async getArchivedByFaculty(faculty_id) {
+    const sql = `
+      SELECT c.*, 
+             s.full_name AS student_name, s.id_number AS student_id_no, s.email AS student_email, s.department AS student_dept
+      FROM consultations c
+      JOIN users s ON c.student_id = s.id
+      WHERE c.faculty_id = ? AND c.is_archived = 1
+      ORDER BY c.archived_at DESC
+    `;
+    const [rows] = await db.query(sql, [faculty_id]);
+    return rows;
+  }
+
+  static async restoreById(id, userId, role) {
+    let sql = '';
+    let params = [];
+    if (role === 'student') {
+      sql = 'UPDATE consultations SET is_archived = 0, archived_at = NULL WHERE id = ? AND student_id = ?';
+      params = [id, userId];
+    } else if (role === 'faculty') {
+      sql = 'UPDATE consultations SET is_archived = 0, archived_at = NULL WHERE id = ? AND faculty_id = ?';
+      params = [id, userId];
+    } else if (role === 'admin') {
+      sql = 'UPDATE consultations SET is_archived = 0, archived_at = NULL WHERE id = ?';
+      params = [id];
+    }
+    const [result] = await db.query(sql, params);
+    return result.affectedRows > 0;
+  }
+
   static async getMetrics(userId, role) {
     let whereClause = 'WHERE is_archived = 0';
     let params = [];

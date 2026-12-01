@@ -8,14 +8,17 @@ exports.showDashboard = async (req, res) => {
     const user = req.session.user;
     const metrics = await Consultation.getMetrics(user.id, user.role);
     let records = [];
+    let archivedRecords = [];
 
     if (user.role === 'student') {
       records = await Consultation.getByStudent(user.id);
+      archivedRecords = await Consultation.getArchivedByStudent(user.id);
     } else {
       records = await Consultation.getByFaculty(user.id);
+      archivedRecords = await Consultation.getArchivedByFaculty(user.id);
     }
 
-    res.render('dashboard/index', { user, metrics, records });
+    res.render('dashboard/index', { user, metrics, records, archivedRecords });
   } catch (err) {
     console.error('Error loading dashboard:', err.message);
     res.status(500).send('Internal Server Error loading dashboard.');
@@ -77,14 +80,17 @@ exports.showLedger = async (req, res) => {
   try {
     const user = req.session.user;
     let records = [];
+    let archivedRecords = [];
 
     if (user.role === 'student') {
       records = await Consultation.getByStudent(user.id);
+      archivedRecords = await Consultation.getArchivedByStudent(user.id);
     } else {
       records = await Consultation.getByFaculty(user.id);
+      archivedRecords = await Consultation.getArchivedByFaculty(user.id);
     }
 
-    res.render('consultations/index', { user, records });
+    res.render('consultations/index', { user, records, archivedRecords });
   } catch (err) {
     console.error('Error fetching consultation records:', err.message);
     res.status(500).send('Failed to load consultation records.');
@@ -129,22 +135,22 @@ exports.deleteConsultation = async (req, res) => {
       return res.status(400).send('Consultation ID required.');
     }
 
-    // Notify counterpart before record deletion
+    // Notify counterpart before archiving record
     const [cRows] = await db.query('SELECT * FROM consultations WHERE id = ?', [consultation_id]);
     if (cRows && cRows[0]) {
       const c = cRows[0];
       if (user.role === 'student') {
         await Notification.create({
           user_id: c.faculty_id,
-          title: 'Consultation Cancelled by Student',
-          message: `${user.full_name} cancelled their consultation appointment (${c.reference_no}) scheduled for ${new Date(c.consultation_date).toLocaleDateString()} (${c.time_slot}).`,
+          title: 'Consultation Archived by Student',
+          message: `${user.full_name} archived their consultation appointment (${c.reference_no}) scheduled for ${new Date(c.consultation_date).toLocaleDateString()} (${c.time_slot}).`,
           link: '/dashboard'
         });
       } else if (user.role === 'faculty') {
         await Notification.create({
           user_id: c.student_id,
-          title: 'Consultation Removed by Faculty',
-          message: `${user.full_name} removed consultation record (${c.reference_no}).`,
+          title: 'Consultation Archived by Faculty',
+          message: `${user.full_name} archived consultation record (${c.reference_no}).`,
           link: '/consultations'
         });
       }
@@ -155,8 +161,27 @@ exports.deleteConsultation = async (req, res) => {
     const referer = req.get('Referrer') || '/consultations';
     res.redirect(referer);
   } catch (err) {
-    console.error('Error deleting consultation:', err.message);
-    res.status(500).send('Failed to delete consultation record.');
+    console.error('Error archiving consultation:', err.message);
+    res.status(500).send('Failed to archive consultation record.');
+  }
+};
+
+exports.restoreConsultation = async (req, res) => {
+  try {
+    const { consultation_id } = req.body;
+    const user = req.session.user;
+
+    if (!consultation_id) {
+      return res.status(400).send('Consultation ID required.');
+    }
+
+    await Consultation.restoreById(consultation_id, user.id, user.role);
+
+    const referer = req.get('Referrer') || '/consultations';
+    res.redirect(referer);
+  } catch (err) {
+    console.error('Error restoring consultation:', err.message);
+    res.status(500).send('Failed to restore consultation record.');
   }
 };
 
