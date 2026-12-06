@@ -2,34 +2,32 @@
 
 CCIT 106 · Final Laboratory 1, Part C step 8 and Part D
 
-> **How to use this file.** The reports below are **drafts prepared from a code review**. They predict which test cases will fail and why. A defect is real only once the test case has been run and failed. For each one:
-> 1. Run the linked test case.
-> 2. If it **fails**, fill in *Found by*, *Build*, *Environment*, *ACTUAL* (what you actually saw, including the status code from the Network tab), and *Evidence*. Then move the row into the summary table.
-> 3. If it **passes**, delete the draft.
-> 4. Add a new report for any failure not predicted here. One failure, one defect.
->
-> Number defects in the order you **find** them, and keep the summary table newest first. The DEF numbers below are placeholders, so renumber them if needed.
+> **Before you submit, fill the blanks in every report:** `Build` (run `git log -1 --format=%h`), `Environment` (browser and version, Windows version) and `Assigned` (who fixes it). Results come from the test runs of 5-6 December 2026 (TC-01 to TC-40). Update `Status` and `Retest` when a fix is merged.
 
 ## Summary
 
 | ID | Title | Severity | Priority | Status | Assigned |
 | --- | --- | --- | --- | --- | --- |
+| DEF-021 | Rating of 6 returns a server error instead of a validation message | Minor | P3 | Open | |
+| DEF-020 | Meeting link accepts javascript: URLs | Major | P2 | Open | |
+| DEF-019 | Booking accepted with an agenda of only spaces | Minor | P3 | Open | |
+| DEF-018 | Over-length subject code is silently cut to 50 characters | Minor | P3 | Open | |
 | DEF-017 | Student cannot choose In-Person or Virtual when booking | Major | P2 | Open | |
 | DEF-016 | Calendar days have no button role or accessible name | Major | P2 | Open | |
 | DEF-015 | Faculty is not notified when a booking is confirmed | Minor | P2 | Open | |
 | DEF-014 | Database built from repo schema.sql is missing columns; dashboard fails | Critical | P1 | Open | |
 | DEF-013 | Booking page embeds other students' names, ID numbers and e-mails in its source | Critical | P1 | Open | |
-| DEF-012 | Script typed in the agenda runs on the booking page of every visitor (stored XSS) | Critical | P1 | Open | |
+| DEF-012 | Text typed in the agenda breaks the booking page for every visitor (script injection) | Critical | P1 | Open | |
 | DEF-011 | Student can open any student's printable slip by reference number | Critical | P1 | Open | |
 | DEF-010 | Any logged-in user can change the status of any consultation | Critical | P1 | Open | |
 | DEF-009 | Student can review a consultation that is not theirs | Major | P1 | Open | |
 | DEF-008 | Registration lets anyone choose the Faculty role | Critical | P1 | Open | |
-| DEF-007 | Booking calendar and slots cannot be selected with the keyboard | Major | P1 | Open | |
+| DEF-007 | Booking calendar cannot be used with the keyboard | Major | P1 | Open | |
 | DEF-006 | Booking accepts past and impossible dates | Major | P2 | Open | |
 | DEF-005 | Slot list ignores the instructor's configured office hours | Major | P2 | Open | |
 | DEF-004 | Review accepted for a consultation that is not completed | Minor | P2 | Open | |
-| DEF-003 | Booking errors (conflict, too-long field) are not shown and typed values are lost | Minor | P2 | Open | |
-| DEF-002 | Whitespace-only and over-length registration fields give no proper validation message | Minor | P3 | Open | |
+| DEF-003 | Booking conflict is blocked but the student is not told why | Minor | P2 | Open | |
+| DEF-002 | Registration does not validate name length or ID number | Minor | P3 | Open | |
 | DEF-001 | Office hours accept end before start and capacity above 10 | Minor | P3 | Open | |
 
 ---
@@ -37,456 +35,513 @@ CCIT 106 · Final Laboratory 1, Part C step 8 and Part D
 ## Reports
 
 ```
-ID           DEF-017
-Title        Student cannot choose In-Person or Virtual when booking
-Found by     <name>, <date>               Test case   TC-22
-Build        commit <hash>, local dev
-Environment  <browser + version>, <OS>
+ID           DEF-021
+Title        Rating of 6 returns a server error instead of a validation message
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-37
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
 
 STEPS TO REPRODUCE
- 1. Log in as tc_s2; open /faculty/9/book (F1 is Hybrid)
- 2. Pick 17 December 2026, 09:00 AM - 10:30 AM
+ 1. Log in as tc_s1
+ 2. In the Console, POST /consultations/review with consultation_id=9, faculty_id=9, rating=6
 
-ACTUAL       <fill in — predicted: the booking form has only Subject and Agenda; there is no
-             meeting-mode choice, and the consultations table has no column to store one.>
-EXPECTED     The form offers In-Person and Virtual; the ledger shows the choice, per TC-22.
+ACTUAL       Console prints 500. No row is saved (count 0), but the student gets a server error, not "Rating must be 1-5".
+EXPECTED     A validation response (422 or a message), not a 500, per TC-37.
 
-Severity     Major (INC-3 feature missing; PWD and commuter students cannot request virtual)
-Priority     P2
-Traces to    INC-3, TC-22
-Evidence     docs/evidence/DEF-017.png
+Severity     Minor (misbehaves; workaround exists)
+Priority     P3 (fix if time allows)
+Traces to    FR-7 (proposed), TC-37
+Evidence     docs/evidence/TC-37-rating-6-console.png, docs/evidence/TC-37-rating-6-db.png
 Assigned     <name>
 Status       Open
 Retest       <date>, <result>, <tester>
 ```
+**Suggested fix:** Validate rating is an integer 1-5 before the insert.
+
+```
+ID           DEF-020
+Title        Meeting link accepts javascript: URLs
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-23
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
+
+STEPS TO REPRODUCE
+ 1. Log in as tc_f1
+ 2. In the Console, POST /faculty/profile/update with meeting_link=javascript:alert(1)
+
+ACTUAL       Console prints 200. faculty_profiles.meeting_link for user 9 is saved as javascript:alert(1) and is shown to students as a clickable "Online Meeting Link".
+EXPECTED     Refused with a message that the link must start with https://, per TC-23.
+
+Severity     Major (main function fails or is unusable for some users)
+Priority     P2 (fix this sprint)
+Traces to    INC-3, FR-3, TC-23
+Evidence     docs/evidence/TC-23-meeting-link-console.png, docs/evidence/TC-23-meeting-link-db.png
+Assigned     <name>
+Status       Open
+Retest       <date>, <result>, <tester>
+```
+**Suggested fix:** In updateProfile, accept only values that start with https:// (or http://); reject others with a message.
+
+```
+ID           DEF-019
+Title        Booking accepted with an agenda of only spaces
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-09
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
+
+STEPS TO REPRODUCE
+ 1. Log in as tc_s2
+ 2. Open F1's booking page, pick 29 December, 02:30 PM - 04:00 PM
+ 3. Subject IT 312, Agenda = three spaces; submit
+
+ACTUAL       No message. Redirected to /consultations; booking id 14 is saved with an agenda of one space.
+EXPECTED     Refused with "Agenda is required", per TC-09.
+
+Severity     Minor (misbehaves; workaround exists)
+Priority     P3 (fix if time allows)
+Traces to    FR-2, TC-09
+Evidence     docs/evidence/TC-09-agenda-spaces.png
+Assigned     <name>
+Status       Open
+Retest       <date>, <result>, <tester>
+```
+**Suggested fix:** Trim topic_agenda in bookConsultation and reject it if empty.
+
+```
+ID           DEF-018
+Title        Over-length subject code is silently cut to 50 characters
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-08
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
+
+STEPS TO REPRODUCE
+ 1. Log in as tc_s2
+ 2. Open F1's booking page, pick 29 December, 01:00 PM - 02:30 PM
+ 3. Subject = 51 "S" characters, Agenda = Boundary test 51; submit
+
+ACTUAL       No message. Booking id 13 is saved and subject_code holds 50 characters; the 51st is dropped.
+EXPECTED     Form shown again naming the 50-character limit; no row inserted, per TC-08.
+
+Severity     Minor (misbehaves; workaround exists)
+Priority     P3 (fix if time allows)
+Traces to    FR-2, TC-08
+Evidence     docs/evidence/TC-08-subject-51.png
+Assigned     <name>
+Status       Open
+Retest       <date>, <result>, <tester>
+```
+**Suggested fix:** Check length <= 50 in bookConsultation and re-show the form with the message and typed values.
+
+```
+ID           DEF-017
+Title        Student cannot choose In-Person or Virtual when booking
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-22
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
+
+STEPS TO REPRODUCE
+ 1. Log in as tc_s2
+ 2. Open /faculty/9/book, pick 17 December, 09:00 AM - 10:30 AM
+ 3. Look at the booking form
+
+ACTUAL       The form has only Subject / Course Code and Consultation Concern / Agenda. No meeting-mode choice; the consultations table has no column for it.
+EXPECTED     The form offers In-Person and Virtual, and the ledger shows the choice, per TC-22.
+
+Severity     Major (main function fails or is unusable for some users)
+Priority     P2 (fix this sprint)
+Traces to    INC-3, TC-22
+Evidence     docs/evidence/TC-22-meeting-mode.png
+Assigned     <name>
+Status       Open
+Retest       <date>, <result>, <tester>
+```
+**Suggested fix:** Add a meeting_mode column and a radio choice on the form; show it in the ledger.
 
 ```
 ID           DEF-016
 Title        Calendar days have no button role or accessible name
-Found by     <name>, <date>               Test case   TC-20
-Build        commit <hash>, local dev
-Environment  <browser + version>, <OS>
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-20
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
 
 STEPS TO REPRODUCE
  1. Log in as tc_s2; open /faculty/9/book
- 2. Right-click day 15 → Inspect → Accessibility pane
+ 2. Right-click day 15, Inspect, read the highlighted element
 
-ACTUAL       <fill in — predicted: Role "generic", Name "15". Days are <div>s without role,
-             tabindex or aria-label (book.ejs).>
-EXPECTED     Role "button", Name containing the full date, per TC-20.
+ACTUAL       The day is <div class="calendar-cell cell-available cell-selected" title="Tuesday - Available">15</div>: no role and no aria-label. A screen reader says only "15".
+EXPECTED     Role button and a Name with the full date, per TC-20.
 
-Severity     Major (screen-reader users cannot tell which date they are on)
-Priority     P2 (fixed together with DEF-007)
+Severity     Major (main function fails or is unusable for some users)
+Priority     P2 (fix this sprint)
 Traces to    NFR-3, INC-2, TC-20
-Evidence     docs/evidence/DEF-016.png
+Evidence     docs/evidence/TC-20-calendar-a11y.png
 Assigned     <name>
 Status       Open
 Retest       <date>, <result>, <tester>
 ```
+**Suggested fix:** Make days <button> elements with aria-label="Tuesday, December 15" (fix together with DEF-007).
 
 ```
 ID           DEF-015
 Title        Faculty is not notified when a booking is confirmed
-Found by     <name>, <date>               Test case   TC-14
-Build        commit <hash>, local dev
-Environment  <browser + version>, <OS>
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-14
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
 
 STEPS TO REPRODUCE
- 1. Log in as tc_f1; confirm the 2026-12-08 booking (TC-13)
+ 1. Log in as tc_f1 and confirm the 8 December booking (TC-13)
  2. Open the bell menu as tc_f1
 
-ACTUAL       <fill in — predicted: no confirmation item for F1. updateStatus only notifies the
-             student.>
-EXPECTED     F1's bell lists the confirmation, per TC-14 (FR-5: "both the student and faculty member").
+ACTUAL       F1's bell has no item about the confirmation of CONS-2026-6841. updateStatus notifies only the student.
+EXPECTED     F1's bell lists the confirmation, per TC-14 (FR-5: both student and faculty).
 
-Severity     Minor (the faculty member made the change, so they know; record is still correct)
-Priority     P2
+Severity     Minor (misbehaves; workaround exists)
+Priority     P2 (fix this sprint)
 Traces to    FR-5, TC-14
-Evidence     docs/evidence/DEF-015.png
+Evidence     docs/evidence/TC-14-faculty-notified.png
 Assigned     <name>
 Status       Open
 Retest       <date>, <result>, <tester>
 ```
+**Suggested fix:** In updateStatus, also create a Notification for the faculty member when status is confirmed.
 
 ```
 ID           DEF-014
 Title        Database built from repo schema.sql is missing columns; dashboard fails
-Found by     <name>, <date>               Test case   TC-39
-Build        commit 92b5370, local dev
-Environment  <browser + version>, <OS>
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-39
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
 
 STEPS TO REPRODUCE
- 1. Drop faculty_consultation_db, import database/schema.sql
- 2. node database/seed.js; node app.js
+ 1. Create an empty database, import database/schema.sql
+ 2. Point .env at it, run node database/seed.js and node app.js
  3. Log in as engr_reyes / password123; open /dashboard
 
-ACTUAL       <fill in — predicted: 500 "Internal Server Error loading dashboard."; terminal
-             shows "Unknown column 'is_archived'". schema.sql has no is_archived / archived_at
-             columns (users, consultations, availability_slots) and no users.google_id,
-             and password_hash is NOT NULL though Google sign-up inserts NULL.>
+ACTUAL       "Internal Server Error loading dashboard." Terminal: Unknown column 'is_archived' in 'where clause'.
 EXPECTED     Dashboard loads with status 200, per TC-39.
 
-Severity     Critical (system unusable on a fresh install)
-Priority     P1 (the panel / a new member cannot run the system from the repo)
+Severity     Critical (data exposure, privilege escalation or system unusable)
+Priority     P1 (fix first; blocks the showcase)
 Traces to    NFR-5 (proposed), TC-39
-Evidence     docs/evidence/DEF-014.png
+Evidence     docs/evidence/TC-39-fresh-install.png
 Assigned     <name>
 Status       Open
 Retest       <date>, <result>, <tester>
 ```
-
-**Suggested fix:** add the missing columns to `database/schema.sql` (and a `database/migrations/001_archive_columns.sql` for existing databases):
-
-```sql
-ALTER TABLE users
-  ADD COLUMN google_id VARCHAR(64) NULL UNIQUE,
-  ADD COLUMN is_archived TINYINT(1) NOT NULL DEFAULT 0,
-  ADD COLUMN archived_at DATETIME NULL,
-  MODIFY password_hash VARCHAR(255) NULL;
-ALTER TABLE consultations
-  ADD COLUMN is_archived TINYINT(1) NOT NULL DEFAULT 0,
-  ADD COLUMN archived_at DATETIME NULL;
-ALTER TABLE availability_slots
-  ADD COLUMN is_archived TINYINT(1) NOT NULL DEFAULT 0,
-  ADD COLUMN archived_at DATETIME NULL;
-```
+**Suggested fix:** Add google_id, is_archived and archived_at columns (users, consultations, availability_slots) to schema.sql, and make password_hash nullable.
 
 ```
 ID           DEF-013
 Title        Booking page embeds other students' names, ID numbers and e-mails in its source
-Found by     <name>, <date>               Test case   TC-34
-Build        commit <hash>, local dev
-Environment  <browser + version>, <OS>
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-34
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
 
 STEPS TO REPRODUCE
  1. Log in as tc_s2
- 2. Open /faculty/<F1 id>/book, press Ctrl+U
- 3. Search the source for "liliene.altamirano"
+ 2. Open /faculty/9/book, press Ctrl+U
+ 3. Search for liliene.altamirano, 2400101, Thesis chapter 2
 
-ACTUAL       <fill in — predicted: found inside "const bookedConsultations = [...]", together with
-             student_id_no, student_email and topic_agenda of every booking for F1.
-             facultyController.showBookingPage passes Consultation.getByFaculty() rows to the page.>
-EXPECTED     None of S1's details appear in the source, per TC-34.
+ACTUAL       All three are found in the page source, with every student's name, ID, e-mail, agenda and faculty notes for F1's bookings.
+EXPECTED     None of S1's details appear, per TC-34.
 
-Severity     Critical (personal data exposure, RA 10173)
-Priority     P1 (blocks the showcase)
+Severity     Critical (data exposure, privilege escalation or system unusable)
+Priority     P1 (fix first; blocks the showcase)
 Traces to    NFR-4 (proposed), TC-34
-Evidence     docs/evidence/DEF-013.png
+Evidence     docs/evidence/TC-34-source-leak.png
 Assigned     <name>
 Status       Open
 Retest       <date>, <result>, <tester>
 ```
-
-**Suggested fix:** pass only what the calendar needs. In `showBookingPage`, map the rows to `{ consultation_date, time_slot, status }` before `JSON.stringify` (this also removes most of DEF-012's attack surface).
+**Suggested fix:** In showBookingPage pass only consultation_date, time_slot and status to the view.
 
 ```
 ID           DEF-012
-Title        Script typed in the agenda runs on the booking page of every visitor (stored XSS)
-Found by     <name>, <date>               Test case   TC-35
-Build        commit <hash>, local dev
-Environment  <browser + version>, <OS>
+Title        Text typed in the agenda breaks the booking page for every visitor (script injection)
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-35
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
 
 STEPS TO REPRODUCE
- 1. Log in as tc_s1; book F1 with agenda </script><script>alert('TC35')</script>
- 2. Log in as tc_s2; open /faculty/<F1 id>/book
+ 1. Log in as tc_s1; book F1 on 10 December 09:00 AM - 10:30 AM with agenda </script><script>alert('TC35')</script>
+ 2. Log in as tc_s2; open /faculty/9/book
 
-ACTUAL       <fill in — predicted: alert "TC35" appears. book.ejs line 200 prints the JSON with
-             unescaped <%- %>, and JSON.stringify does not escape "</script>".>
-EXPECTED     No alert; calendar renders normally, per TC-35.
+ACTUAL       The calendar does not render (no days shown). The agenda text closes the page's script block, because book.ejs prints the JSON unescaped.
+EXPECTED     No alert, calendar renders normally, per TC-35.
 
-Severity     Critical (any student can run code in other users' sessions)
-Priority     P1
+Severity     Critical (data exposure, privilege escalation or system unusable)
+Priority     P1 (fix first; blocks the showcase)
 Traces to    NFR-4 (proposed), TC-35
-Evidence     docs/evidence/DEF-012.png
+Evidence     docs/evidence/TC-35-script-alert.png
 Assigned     <name>
 Status       Open
 Retest       <date>, <result>, <tester>
 ```
-
-**Suggested fix:** with DEF-013's field reduction, also escape `<` in the JSON: `JSON.stringify(data).replace(/</g, '\\u003c')`.
+**Suggested fix:** Send only needed fields (DEF-013) and escape < as \u003c in the JSON.
 
 ```
 ID           DEF-011
 Title        Student can open any student's printable slip by reference number
-Found by     <name>, <date>               Test case   TC-33
-Build        commit <hash>, local dev
-Environment  <browser + version>, <OS>
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-33
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
 
 STEPS TO REPRODUCE
  1. Log in as tc_s2
- 2. Open /consultations/slip/<R1 reference_no> (owned by tc_s1)
+ 2. Open /consultations/slip/CONS-2026-1386 (owned by tc_s1)
 
-ACTUAL       <fill in — predicted: 200, slip shows Liliene Ylena Altamirano's name, ID number and e-mail.
-             showPrintSlip does not compare the slip's student_id / faculty_id with the session
-             user. Reference numbers are CONS-2026-1000..9999, so they can be guessed.>
-EXPECTED     404 (or 403), per TC-33.
+ACTUAL       Status 200. The slip shows Liliene Ylena Altamirano's name, ID number and e-mail.
+EXPECTED     404 (or 403) with none of her details, per TC-33.
 
-Severity     Critical (personal data exposure, RA 10173)
-Priority     P1
+Severity     Critical (data exposure, privilege escalation or system unusable)
+Priority     P1 (fix first; blocks the showcase)
 Traces to    FR-7 (proposed), NFR-4 (proposed), TC-33
-Evidence     docs/evidence/DEF-011.png
+Evidence     docs/evidence/TC-33-other-slip.png
 Assigned     <name>
 Status       Open
 Retest       <date>, <result>, <tester>
 ```
-
-**Suggested fix:** in `showPrintSlip`, return 404 unless `user.role === 'admin' || c.student_id === user.id || c.faculty_id === user.id`.
+**Suggested fix:** In showPrintSlip, return 404 unless the user is the slip's student, its faculty, or admin.
 
 ```
 ID           DEF-010
 Title        Any logged-in user can change the status of any consultation
-Found by     <name>, <date>               Test case   TC-15, TC-16
-Build        commit <hash>, local dev
-Environment  <browser + version>, <OS>
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-15, TC-16
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
 
 STEPS TO REPRODUCE
- 1. Log in as tc_s1 (student)
- 2. In the Console, POST /consultations/status with consultation_id=<R1 id>, status=confirmed
+ 1. Log in as tc_s1; in the Console POST /consultations/status with consultation_id=8, status=confirmed
+ 2. Log in as tc_f2; POST the same with status=rejected
 
-ACTUAL       <fill in — predicted: 302 to /dashboard; R1 status becomes "confirmed". Same for
-             tc_f2 changing F1's booking (TC-16). The route has only requireAuth, and
-             updateStatus does not check role or that faculty_id = session user.>
-EXPECTED     403; status unchanged, per TC-15 and TC-16.
+ACTUAL       Both return 200 and redirect to /dashboard. R1 becomes confirmed (student) and rejected (other faculty).
+EXPECTED     403 and the status unchanged, per TC-15 and TC-16.
 
-Severity     Critical (users can alter records they do not own)
-Priority     P1
+Severity     Critical (data exposure, privilege escalation or system unusable)
+Priority     P1 (fix first; blocks the showcase)
 Traces to    FR-4, TC-15, TC-16
-Evidence     docs/evidence/DEF-010-student.png, docs/evidence/DEF-010-faculty.png
+Evidence     docs/evidence/TC-15-student-confirms-console.png, docs/evidence/TC-15-student-confirms-db.png, docs/evidence/TC-16-other-faculty-console.png, docs/evidence/TC-16-other-faculty-db.png
 Assigned     <name>
 Status       Open
 Retest       <date>, <result>, <tester>
 ```
-
-**Suggested fix:** add `requireRole('faculty', 'admin')` to the route; in `Consultation.updateStatus` add `AND faculty_id = ?` for faculty and check `affectedRows` (0 → 403). Also reject any status outside `pending, confirmed, completed, rejected, cancelled`. (TC-15 and TC-16 are one root cause, so one defect is acceptable. Split it if your instructor wants one per failure.)
+**Suggested fix:** Add requireRole('faculty','admin') to the route; update only where faculty_id = the session user and return 403 if no row changed; allow only valid status values.
 
 ```
 ID           DEF-009
 Title        Student can review a consultation that is not theirs
-Found by     <name>, <date>               Test case   TC-36
-Build        commit <hash>, local dev
-Environment  <browser + version>, <OS>
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-36
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
 
 STEPS TO REPRODUCE
  1. Log in as tc_s2
- 2. In the Console, POST /consultations/review with consultation_id=<R2 id>, faculty_id=<F1 id>, rating=1
+ 2. In the Console POST /consultations/review with consultation_id=9, faculty_id=9, rating=1
 
-ACTUAL       <fill in — predicted: 302 to /consultations; review row inserted under tc_s2 and
-             F1's average rating drops. faculty_id is also taken from the form, so a review can
-             be attached to any instructor.>
-EXPECTED     403; no review row, per TC-36.
+ACTUAL       Console prints 200. A 1-star review is saved on S1's completed session (count 1).
+EXPECTED     403 (or 404) and no review row, per TC-36.
 
-Severity     Major (falsifies faculty ratings; no personal data exposed)
-Priority     P1 (README lists it as a known gap; reviewers will try it)
+Severity     Major (main function fails or is unusable for some users)
+Priority     P1 (fix first; blocks the showcase)
 Traces to    FR-7 (proposed), NFR-4 (proposed), TC-36
-Evidence     docs/evidence/DEF-009.png
+Evidence     docs/evidence/TC-36-fake-review-console.png, docs/evidence/TC-36-fake-review-db.png
 Assigned     <name>
 Status       Open
 Retest       <date>, <result>, <tester>
 ```
-
-**Suggested fix:** load the consultation by id. Refuse unless `student_id === user.id` and `status === 'completed'`. Take `faculty_id` from the row, not the form. Validate `rating` is an integer 1–5. This one fix also closes DEF-004 and TC-37.
+**Suggested fix:** Load the consultation; refuse unless student_id is the session user and status is completed; take faculty_id from the row.
 
 ```
 ID           DEF-008
 Title        Registration lets anyone choose the Faculty role
-Found by     <name>, <date>               Test case   TC-30
-Build        commit <hash>, local dev
-Environment  <browser + version>, <OS>
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-30
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
 
 STEPS TO REPRODUCE
- 1. Open /register, choose Faculty, fill the form (tc_role), submit
- 2. SELECT role FROM users WHERE username='tc_role'
+ 1. Log out; open /register
+ 2. Click Faculty, fill the form (tc_role), submit
+ 3. SELECT role FROM users WHERE username='tc_role'
 
-ACTUAL       <fill in — predicted: "faculty". The account appears in the directory, receives
-             bookings, and sees students' names, ID numbers and agendas.>
-EXPECTED     "student", per TC-30.
+ACTUAL       The query returns faculty. The account can see students' names, IDs and agendas.
+EXPECTED     student, per TC-30.
 
-Severity     Critical (privilege escalation; leads to data exposure)
-Priority     P1
+Severity     Critical (data exposure, privilege escalation or system unusable)
+Priority     P1 (fix first; blocks the showcase)
 Traces to    FR-6 (proposed), NFR-4 (proposed), TC-30
-Evidence     docs/evidence/DEF-008.png
+Evidence     docs/evidence/TC-30-faculty-option.png, docs/evidence/TC-30-role-db.png
 Assigned     <name>
 Status       Open
 Retest       <date>, <result>, <tester>
 ```
-
-**Suggested fix:** remove the role radio from `register.ejs` and hard-code `role: 'student'` in `authController.register`. Faculty accounts are promoted by the admin dashboard (`/admin/users/:id/role`). If faculty need a profile and default slots on promotion, create them in `updateUserRole`.
+**Suggested fix:** Remove the role choice from register.ejs and always create role student; admins promote faculty from the admin dashboard.
 
 ```
 ID           DEF-007
-Title        Booking calendar and slots cannot be selected with the keyboard
-Found by     <name>, <date>               Test case   TC-18
-Build        commit <hash>, local dev
-Environment  <browser + version>, <OS>
+Title        Booking calendar cannot be used with the keyboard
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-18
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
 
 STEPS TO REPRODUCE
- 1. Log in as tc_s2; open /faculty/<F1 id>/book
- 2. Press Tab repeatedly
+ 1. Log in as tc_s2; open /faculty and reach F1's booking page with Tab and Enter
+ 2. Press Tab to try to reach day 10
 
-ACTUAL       <fill in — predicted: focus skips the calendar days and slot items entirely; there is
-             no way to pick a date or slot without a mouse. They are <div>s with click handlers
-             only (book.ejs), with no tabindex or key handler.>
-EXPECTED     Booking completed by keyboard alone, per TC-18.
+ACTUAL       Tab never lands on any calendar day, so no date or slot can be chosen without a mouse.
+EXPECTED     Booking completed by keyboard alone with visible focus, per TC-18.
 
-Severity     Major (main function unusable for keyboard users; no workaround for them)
-Priority     P1 (CI3 commits to WCAG 2.1 AA and INC-2; panel will check)
+Severity     Major (main function fails or is unusable for some users)
+Priority     P1 (fix first; blocks the showcase)
 Traces to    NFR-3, INC-2, TC-18
-Evidence     docs/evidence/DEF-007.png
+Evidence     docs/evidence/TC-18-keyboard-booking.png
 Assigned     <name>
 Status       Open
 Retest       <date>, <result>, <tester>
 ```
+**Suggested fix:** Make days and slots <button> elements (or tabindex=0 with Enter/Space handlers).
 
 ```
 ID           DEF-006
 Title        Booking accepts past and impossible dates
-Found by     <name>, <date>               Test case   TC-06, TC-07
-Build        commit <hash>, local dev
-Environment  <browser + version>, <OS>
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-06, TC-07
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
 
 STEPS TO REPRODUCE
  1. Log in as tc_s2
- 2. POST /consultations/book with consultation_date=2026-12-01 (TC-06), then 2027-02-30 (TC-07)
+ 2. In the Console POST /consultations/book with faculty_id=9 and consultation_date=2026-12-01, then 2027-02-30
 
-ACTUAL       <fill in — predicted: 2026-12-01 is inserted as a pending booking; 2027-02-30 either
-             redirects with error=server_error or is stored, depending on MySQL sql_mode.>
-EXPECTED     Both refused with a visible message; no row, per TC-06 and TC-07.
+ACTUAL       Both are saved as Pending with no message. The 2027-02-30 booking (id 12) has an empty date (0000-00-00).
+EXPECTED     Both refused with a visible message and no row, per TC-06 and TC-07.
 
-Severity     Major (faculty queue fills with impossible appointments)
-Priority     P2
+Severity     Major (main function fails or is unusable for some users)
+Priority     P2 (fix this sprint)
 Traces to    FR-2, TC-06, TC-07
-Evidence     docs/evidence/DEF-006-past.png, docs/evidence/DEF-006-invalid.png
+Evidence     docs/evidence/TC-06-past-date-page.png, docs/evidence/TC-06-past-date-count.png, docs/evidence/TC-07-bad-date-page.png, docs/evidence/TC-07-bad-date-count.png
 Assigned     <name>
 Status       Open
 Retest       <date>, <result>, <tester>
 ```
-
-**Suggested fix:** in `bookConsultation`, require `/^\d{4}-\d{2}-\d{2}$/`, and check that the date round-trips through `new Date()`, is not before today (Asia/Manila), and falls on one of the faculty's office-hours days. Also confirm that `faculty_id` belongs to a user whose role is `faculty`.
+**Suggested fix:** Validate the YYYY-MM-DD format, that the date exists, and that it is not in the past and falls on an office-hours day.
 
 ```
 ID           DEF-005
 Title        Slot list ignores the instructor's configured office hours
-Found by     <name>, <date>               Test case   TC-01
-Build        commit <hash>, local dev
-Environment  <browser + version>, <OS>
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-01
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
 
 STEPS TO REPRODUCE
- 1. Log in as tc_s2; open F1's booking page (Tuesday office hours 13:00–16:00)
- 2. Click 29 December 2026
+ 1. Log in as tc_s2; open /faculty/9/book
+ 2. Click 29 December (F1's Tuesday hours: 01:00 PM - 04:00 PM)
 
-ACTUAL       <fill in — predicted: all four fixed slots are offered, including 09:00 AM - 10:30 AM
-             and 10:30 AM - 12:00 PM, which fall outside F1's Tuesday hours
-             (book.ejs availableSlotsTemplates is hard-coded).>
+ACTUAL       All four fixed slots are offered, including 09:00 AM - 10:30 AM and 10:30 AM - 12:00 PM.
 EXPECTED     Only 01:00 PM - 02:30 PM and 02:30 PM - 04:00 PM, per TC-01.
 
-Severity     Major (students book times the instructor is not available)
-Priority     P2
+Severity     Major (main function fails or is unusable for some users)
+Priority     P2 (fix this sprint)
 Traces to    FR-1, FR-3, TC-01
-Evidence     docs/evidence/DEF-005.png
+Evidence     docs/evidence/TC-01-office-hours.png
 Assigned     <name>
 Status       Open
 Retest       <date>, <result>, <tester>
 ```
+**Suggested fix:** Build the slot list from the faculty's availability_slots instead of the fixed array in book.ejs.
 
 ```
 ID           DEF-004
 Title        Review accepted for a consultation that is not completed
-Found by     <name>, <date>               Test case   TC-38
-Build        commit <hash>, local dev
-Environment  <browser + version>, <OS>
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-38
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
 
 STEPS TO REPRODUCE
  1. Log in as tc_s1
- 2. POST /consultations/review with consultation_id=<R1 id> (pending), rating=5
+ 2. In the Console POST /consultations/review with consultation_id=8 (pending), rating=5
 
-ACTUAL       <fill in>
-EXPECTED     Refused with a message; no review row, per TC-38.
+ACTUAL       Console prints 200. A 5-star review is saved on the pending booking (count 1).
+EXPECTED     Refused (4xx) with no row, per TC-38.
 
-Severity     Minor (rating appears early; data otherwise correct)
-Priority     P2 (closed by the DEF-009 fix)
+Severity     Minor (misbehaves; workaround exists)
+Priority     P2 (fix this sprint)
 Traces to    FR-7 (proposed), TC-38
-Evidence     docs/evidence/DEF-004.png
+Evidence     docs/evidence/TC-38-early-review-console.png, docs/evidence/TC-38-early-review-db.png
 Assigned     <name>
 Status       Open
 Retest       <date>, <result>, <tester>
 ```
+**Suggested fix:** Same fix as DEF-009: require status = completed.
 
 ```
 ID           DEF-003
-Title        Booking errors (conflict, too-long field) are not shown and typed values are lost
-Found by     <name>, <date>               Test case   TC-05, TC-08, TC-09
-Build        commit <hash>, local dev
-Environment  <browser + version>, <OS>
+Title        Booking conflict is blocked but the student is not told why
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-05
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
 
 STEPS TO REPRODUCE
- 1. Log in as tc_s2; attempt the TC-05 duplicate booking, then the TC-08 51-character subject
+ 1. Log in as tc_s2
+ 2. In the Console POST /consultations/book for faculty_id=9, 2026-12-15, 01:00 PM - 02:30 PM (held by R1)
+ 3. Open the URL printed
 
-ACTUAL       <fill in — predicted: redirect to /faculty?error=conflict (or server_error) and the
-             directory page shows no message (faculty/index.ejs never reads "error"). The agenda the
-             student typed is gone. TC-09: a spaces-only agenda is accepted.>
-EXPECTED     Visible message; agenda kept; no row, per TC-05, TC-08, TC-09.
+ACTUAL       Redirected to /faculty?error=conflict. The duplicate is blocked (count stays 1) but the page shows no message.
+EXPECTED     A visible "slot already booked" message, per TC-05.
 
-Severity     Minor (no bad data stored; student can retry)
-Priority     P2
-Traces to    FR-2, TC-05, TC-08, TC-09
-Evidence     docs/evidence/DEF-003.png
+Severity     Minor (misbehaves; workaround exists)
+Priority     P2 (fix this sprint)
+Traces to    FR-2, TC-05
+Evidence     docs/evidence/TC-05-duplicate-page.png, docs/evidence/TC-05-duplicate-count.png
 Assigned     <name>
 Status       Open
 Retest       <date>, <result>, <tester>
 ```
+**Suggested fix:** Make faculty/index.ejs read the error query value and show a message for conflict, missing_fields and server_error.
 
 ```
 ID           DEF-002
-Title        Whitespace-only and over-length registration fields give no proper validation message
-Found by     <name>, <date>               Test case   TC-27, TC-28, TC-29
-Build        commit <hash>, local dev
-Environment  <browser + version>, <OS>
+Title        Registration does not validate name length or ID number
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-27, TC-28, TC-29
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
 
 STEPS TO REPRODUCE
- 1. Register with ID = "   " (TC-28); then with a 101-character full name (TC-27); then ID = "abc" (TC-29)
+ 1. Log out; open /register in a private window
+ 2. Register with a 101-character full name; then with an ID of three spaces; then with ID abc
 
-ACTUAL       <fill in — predicted: TC-28 creates a user with an empty id_number; TC-27 shows
-             "Failed to create account due to a database error."; TC-29 is accepted (no format check).>
-EXPECTED     Specific validation messages; no row, per TC-27, TC-28, TC-29.
+ACTUAL       All three are accepted with the success message. The name is cut to 100 characters (id 15), the ID is saved empty (id 16), and abc is saved as the ID (id 17).
+EXPECTED     A specific validation message for each and no account created, per TC-27, TC-28, TC-29.
 
-Severity     Minor
-Priority     P3
+Severity     Minor (misbehaves; workaround exists)
+Priority     P3 (fix if time allows)
 Traces to    FR-6 (proposed), TC-27, TC-28, TC-29
-Evidence     docs/evidence/DEF-002.png
+Evidence     docs/evidence/TC-27-name-101.png, docs/evidence/TC-27-name-101-db.png, docs/evidence/TC-28-id-spaces.png, docs/evidence/TC-28-id-spaces-db.png, docs/evidence/TC-29-id-format.png, docs/evidence/TC-29-id-format-db.png
 Assigned     <name>
 Status       Open
 Retest       <date>, <result>, <tester>
 ```
+**Suggested fix:** Trim all fields, check lengths against the column sizes, and validate the ID number format.
 
 ```
 ID           DEF-001
 Title        Office hours accept end before start and capacity above 10
-Found by     <name>, <date>               Test case   TC-11, TC-12
-Build        commit <hash>, local dev
-Environment  <browser + version>, <OS>
+Found by     Jasmine Baldoza, 06 Dec 2026     Test case   TC-11, TC-12
+Build        commit ______, local dev
+Environment  ______ (browser + version), Windows ____
 
 STEPS TO REPRODUCE
- 1. Log in as tc_f2; add Friday 15:00–13:00 (TC-11); POST a Saturday slot with max_students=11 (TC-12)
+ 1. Log in as tc_f2
+ 2. Add Friday 03:00 PM - 01:00 PM, capacity 3
+ 3. In the Console POST /faculty/schedule/add with Saturday 08:00-10:00 and max_students=11
 
-ACTUAL       <fill in>
-EXPECTED     Both refused with a message; no rows, per TC-11 and TC-12.
+ACTUAL       Both are saved with no message (Friday slot, Saturday slot with capacity 11); the Console prints 200.
+EXPECTED     Both refused with a message and no rows, per TC-11 and TC-12.
 
-Severity     Minor
-Priority     P3
+Severity     Minor (misbehaves; workaround exists)
+Priority     P3 (fix if time allows)
 Traces to    FR-3, TC-11, TC-12
-Evidence     docs/evidence/DEF-001.png
+Evidence     docs/evidence/TC-11-end-before-start.png, docs/evidence/TC-12-capacity-11-console.png, docs/evidence/TC-12-capacity-11-count.png
 Assigned     <name>
 Status       Open
 Retest       <date>, <result>, <tester>
 ```
-
----
-
-## Also noticed (not tied to a Must requirement — log if your CI3 covers them)
-
-- **Logout is a GET link** (`/logout`), so any page can log a user out with an image tag. This is the same pattern as triage item H-12.
-- **No CSRF tokens** on any POST form (booking, status, review, schedule). This is the same pattern as triage item H-05.
-- **Meeting link is not validated on the server** (TC-23). A `javascript:` link would be stored and rendered as a clickable link on the booking page.
-- **Login is case-sensitive** after registration lowercases the username: registering `Tc_S4` then logging in as `Tc_S4` may fail, depending on the collation.
-- **Status messages are rendered as plain HTML errors** (`res.status(500).send(...)`) instead of a page with navigation.
-- **Repository hygiene**: `faculty-consultation-system-submission.zip` and `filename.ext` are committed to the repo root. The README's demo student `ivan_nual` is not created by `seed.js`, which creates `juan_student` instead.
+**Suggested fix:** In addSlot, require end_time after start_time and 1 <= max_students <= 10.
