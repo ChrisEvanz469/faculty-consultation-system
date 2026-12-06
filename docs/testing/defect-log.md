@@ -16,10 +16,10 @@ CCIT 106 · Final Laboratory 1, Part C step 8 and Part D
 | DEF-016 | Calendar days have no button role or accessible name | Major | P2 | Open | |
 | DEF-015 | Faculty is not notified when a booking is confirmed | Minor | P2 | Open | |
 | DEF-014 | Database built from repo schema.sql is missing columns; dashboard fails | Critical | P1 | Open | |
-| DEF-013 | Booking page embeds other students' names, ID numbers and e-mails in its source | Critical | P1 | Open | |
-| DEF-012 | Text typed in the agenda breaks the booking page for every visitor (script injection) | Critical | P1 | Open | |
-| DEF-011 | Student can open any student's printable slip by reference number | Critical | P1 | Open | |
-| DEF-010 | Any logged-in user can change the status of any consultation | Critical | P1 | Open | |
+| DEF-013 | Booking page embeds other students' names, ID numbers and e-mails in its source | Critical | P1 | Fixed (XXXXXXX) | |
+| DEF-012 | Text typed in the agenda breaks the booking page for every visitor (script injection) | Critical | P1 | Fixed (XXXXXXX) | |
+| DEF-011 | Student can open any student's printable slip by reference number | Critical | P1 | Fixed (21cb6bb) | |
+| DEF-010 | Any logged-in user can change the status of any consultation | Critical | P1 | Fixed (dcd350f) | |
 | DEF-009 | Student can review a consultation that is not theirs | Major | P1 | Open | |
 | DEF-008 | Registration lets anyone choose the Faculty role | Critical | P1 | Open | |
 | DEF-007 | Booking calendar cannot be used with the keyboard | Major | P1 | Open | |
@@ -248,10 +248,10 @@ EXPECTED     None of S1's details appear, per TC-34.
 Severity     Critical (data exposure, privilege escalation or system unusable)
 Priority     P1 (fix first; blocks the showcase)
 Traces to    NFR-4 (proposed), TC-34
-Evidence     docs/evidence/TC-34-source-leak.png
+Evidence     docs/evidence/TC-34-source-leak.png, docs/evidence/TC-34-page-source.txt, docs/evidence/TC-34-retest-source.png
 Assigned     <name>
-Status       Open
-Retest       <date>, <result>, <tester>
+Status       Fixed (XXXXXXX)
+Retest       06 Dec 2026, Pass (TC-34: 0 results for liliene in page source), Jasmine Baldoza
 ```
 **Suggested fix:** In showBookingPage pass only consultation_date, time_slot and status to the view.
 
@@ -272,10 +272,10 @@ EXPECTED     No alert, calendar renders normally, per TC-35.
 Severity     Critical (data exposure, privilege escalation or system unusable)
 Priority     P1 (fix first; blocks the showcase)
 Traces to    NFR-4 (proposed), TC-35
-Evidence     docs/evidence/TC-35-script-alert.png
+Evidence     docs/evidence/TC-35-script-alert.png, docs/evidence/TC-35-retest-calendar.png
 Assigned     <name>
-Status       Open
-Retest       <date>, <result>, <tester>
+Status       Fixed (XXXXXXX)
+Retest       06 Dec 2026, Pass (TC-35: calendar loads, no alert), Jasmine Baldoza
 ```
 **Suggested fix:** Send only needed fields (DEF-013) and escape < as \u003c in the JSON.
 
@@ -296,10 +296,10 @@ EXPECTED     404 (or 403) with none of her details, per TC-33.
 Severity     Critical (data exposure, privilege escalation or system unusable)
 Priority     P1 (fix first; blocks the showcase)
 Traces to    FR-7 (proposed), NFR-4 (proposed), TC-33
-Evidence     docs/evidence/TC-33-other-slip.png
+Evidence     docs/evidence/TC-33-other-slip.png, docs/evidence/TC-33-retest-404.png
 Assigned     <name>
-Status       Open
-Retest       <date>, <result>, <tester>
+Status       Fixed (21cb6bb)
+Retest       06 Dec 2026, Pass (TC-33 returns 404; owner and teacher still open the slip), Jasmine Baldoza
 ```
 **Suggested fix:** In showPrintSlip, return 404 unless the user is the slip's student, its faculty, or admin.
 
@@ -320,10 +320,10 @@ EXPECTED     403 and the status unchanged, per TC-15 and TC-16.
 Severity     Critical (data exposure, privilege escalation or system unusable)
 Priority     P1 (fix first; blocks the showcase)
 Traces to    FR-4, TC-15, TC-16
-Evidence     docs/evidence/TC-15-student-confirms-console.png, docs/evidence/TC-15-student-confirms-db.png, docs/evidence/TC-16-other-faculty-console.png, docs/evidence/TC-16-other-faculty-db.png
+Evidence     docs/evidence/TC-15-student-confirms-console.png, docs/evidence/TC-15-student-confirms-db.png, docs/evidence/TC-16-other-faculty-console.png, docs/evidence/TC-16-other-faculty-db.png, docs/evidence/TC-15-retest-403.png, docs/evidence/TC-16-retest-403.png
 Assigned     <name>
-Status       Open
-Retest       <date>, <result>, <tester>
+Status       Fixed (dcd350f)
+Retest       06 Dec 2026, Pass (TC-15, TC-16 return 403; status unchanged), Jasmine Baldoza
 ```
 **Suggested fix:** Add requireRole('faculty','admin') to the route; update only where faculty_id = the session user and return 403 if no row changed; allow only valid status values.
 
