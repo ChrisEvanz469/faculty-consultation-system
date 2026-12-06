@@ -16,8 +16,8 @@ CCIT 106 · Final Laboratory 1, Part C step 8 and Part D
 | DEF-016 | Calendar days have no button role or accessible name | Major | P2 | Open | |
 | DEF-015 | Faculty is not notified when a booking is confirmed | Minor | P2 | Open | |
 | DEF-014 | Database built from repo schema.sql is missing columns; dashboard fails | Critical | P1 | Open | |
-| DEF-013 | Booking page embeds other students' names, ID numbers and e-mails in its source | Critical | P1 | Fixed (XXXXXXX) | |
-| DEF-012 | Text typed in the agenda breaks the booking page for every visitor (script injection) | Critical | P1 | Fixed (XXXXXXX) | |
+| DEF-013 | Booking page embeds other students' names, ID numbers and e-mails in its source | Critical | P1 | Fixed (08134b1) | |
+| DEF-012 | Text typed in the agenda breaks the booking page for every visitor (script injection) | Critical | P1 | Fixed (08134b1) | |
 | DEF-011 | Student can open any student's printable slip by reference number | Critical | P1 | Fixed (21cb6bb) | |
 | DEF-010 | Any logged-in user can change the status of any consultation | Critical | P1 | Fixed (dcd350f) | |
 | DEF-009 | Student can review a consultation that is not theirs | Major | P1 | Open | |
@@ -250,7 +250,7 @@ Priority     P1 (fix first; blocks the showcase)
 Traces to    NFR-4 (proposed), TC-34
 Evidence     docs/evidence/TC-34-source-leak.png, docs/evidence/TC-34-page-source.txt, docs/evidence/TC-34-retest-source.png
 Assigned     <name>
-Status       Fixed (XXXXXXX)
+Status       Fixed (08134b1)
 Retest       06 Dec 2026, Pass (TC-34: 0 results for liliene in page source), Jasmine Baldoza
 ```
 **Suggested fix:** In showBookingPage pass only consultation_date, time_slot and status to the view.
@@ -274,7 +274,7 @@ Priority     P1 (fix first; blocks the showcase)
 Traces to    NFR-4 (proposed), TC-35
 Evidence     docs/evidence/TC-35-script-alert.png, docs/evidence/TC-35-retest-calendar.png
 Assigned     <name>
-Status       Fixed (XXXXXXX)
+Status       Fixed (08134b1)
 Retest       06 Dec 2026, Pass (TC-35: calendar loads, no alert), Jasmine Baldoza
 ```
 **Suggested fix:** Send only needed fields (DEF-013) and escape < as \u003c in the JSON.
