@@ -2,7 +2,7 @@
 
 CCIT 106 · Final Laboratory 1, Part C step 8 and Part D
 
-> **Before you submit, fill the blank:** the retest of DEF-022. Results come from the test runs of 5-6 December 2026 (TC-01 to TC-40). Update `Status` and `Retest` when a fix is merged.
+Results come from the test runs of 5-6 December 2026 (TC-01 to TC-40). Update `Status` and `Retest` when a fix is merged.
 
 ## Summary
 
@@ -44,7 +44,7 @@ Environment  Microsoft Edge 158.0.4370.61 (64-bit), Windows 11 26H2
 
 STEPS TO REPRODUCE
  1. Log in as tc_s2; open /faculty/9/book
- 2. Click a date that already has a Pending or Confirmed booking (for example 14 December, 01:00 PM - 02:30 PM, held by R1)
+ 2. Click a date that already has a Pending or Confirmed booking (for example 15 December, 01:00 PM - 02:30 PM, held by R1)
 
 ACTUAL       The slot is shown as "Available" and can be chosen, although it is already booked. book.ejs formats the booking date with toISOString(), which gives the previous day (Manila midnight = 16:00 UTC of the day before), so the date never matches the clicked day.
 EXPECTED     The slot is shown as "Booked" and cannot be chosen.
@@ -52,10 +52,10 @@ EXPECTED     The slot is shown as "Booked" and cannot be chosen.
 Severity     Major (main function fails or is unusable for some users)
 Priority     P2 (fix this sprint)
 Traces to    FR-2, TC-05
-Evidence     docs/evidence/DEF-022-booked-shown-available.png (take this screenshot on the main branch)
+Evidence     docs/evidence/DEF-022-booked-shown-available.png, docs/evidence/DEF-022-retest-booked.png
 Assigned     Jasmine Baldoza
 Status       Fixed (3687c27)
-Retest       <date>, <result>, Jasmine Baldoza
+Retest       07 Dec 2026, Pass (15 December 01:00 PM - 02:30 PM now shows Booked and cannot be chosen), Jasmine Baldoza
 ```
 **Suggested fix:** Build the date string from local getFullYear/getMonth/getDate instead of toISOString().
 
@@ -591,3 +591,4 @@ Each retest repeats the steps of the original test case on the fix branch. Origi
 | TC-18 | DEF-007 | fix/DEF-007-keyboard-calendar | 5dcce6e | 07 Dec 2026 | Pass (retest): keyboard-only booking created, focus visible | docs/evidence/TC-18-retest-focus.png |
 | TC-20 | DEF-016 | fix/DEF-007-keyboard-calendar | 5dcce6e | 07 Dec 2026 | Pass (retest): role=button and full-date aria-label | docs/evidence/TC-20-retest-a11y.png |
 | TC-30 | DEF-008 | fix/DEF-008-registration-role | f67d463 | 07 Dec 2026 | Pass (retest): no role choice; new account saved as student | docs/evidence/TC-30-retest-no-role.png, docs/evidence/TC-30-retest-role-db.png |
+| TC-05 (related) | DEF-022 | fix/DEF-022-booked-slots-timezone | 3687c27 | 07 Dec 2026 | Pass (retest): booked slot shows Booked and cannot be chosen | docs/evidence/DEF-022-retest-booked.png |
