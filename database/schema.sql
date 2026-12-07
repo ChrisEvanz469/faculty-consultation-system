@@ -7,10 +7,13 @@ CREATE TABLE IF NOT EXISTS users (
   id_number VARCHAR(50) NOT NULL UNIQUE,
   username VARCHAR(50) NOT NULL UNIQUE,
   email VARCHAR(100) NOT NULL UNIQUE,
-  password_hash VARCHAR(255) NOT NULL,
+  google_id VARCHAR(64) NULL UNIQUE,
+  password_hash VARCHAR(255) NULL,
   role ENUM('student', 'faculty', 'admin') NOT NULL DEFAULT 'student',
   full_name VARCHAR(100) NOT NULL,
   department VARCHAR(100) NULL,
+  is_archived TINYINT(1) NOT NULL DEFAULT 0,
+  archived_at DATETIME NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -33,6 +36,8 @@ CREATE TABLE IF NOT EXISTS availability_slots (
   end_time TIME NOT NULL,
   max_students INT DEFAULT 3,
   is_active BOOLEAN DEFAULT TRUE,
+  is_archived TINYINT(1) NOT NULL DEFAULT 0,
+  archived_at DATETIME NULL,
   FOREIGN KEY (faculty_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
@@ -48,6 +53,8 @@ CREATE TABLE IF NOT EXISTS consultations (
   topic_agenda TEXT NOT NULL,
   status ENUM('pending', 'confirmed', 'completed', 'cancelled', 'rejected') DEFAULT 'pending',
   faculty_notes TEXT NULL,
+  is_archived TINYINT(1) NOT NULL DEFAULT 0,
+  archived_at DATETIME NULL,
   created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   FOREIGN KEY (student_id) REFERENCES users(id) ON DELETE CASCADE,
   FOREIGN KEY (faculty_id) REFERENCES users(id) ON DELETE CASCADE
