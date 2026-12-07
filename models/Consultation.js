@@ -72,6 +72,11 @@ class Consultation {
     return rows;
   }
 
+    static async getById(id) {
+    const [rows] = await db.query('SELECT * FROM consultations WHERE id = ?', [id]);
+    return rows[0];
+  }
+  
   static async getByReference(reference_no) {
     const sql = `
       SELECT c.*, 
