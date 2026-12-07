@@ -57,8 +57,10 @@
       border-color: var(--primary-color) !important;
       box-shadow: 0 4px 14px rgba(37, 99, 235, 0.38);
     }
-    .slot-item-soft.disabled {
-      background: #f1f5fa; color: #94a3b8; cursor: not-allowed; border-color: #e2e8f0;
+    .calendar-cell:focus-visible,
+    .slot-item-soft:focus-visible {
+      outline: 3px solid #6d28d9;
+      outline-offset: 2px;
     }
   </style>
 </head>
@@ -240,7 +242,16 @@
       if (isDutyDay) {
         cell.classList.add('cell-available');
         cell.title = `${dayOfWeekStr} — Available`;
+        cell.setAttribute('role', 'button');
+        cell.setAttribute('tabindex', '0');
+        cell.setAttribute('aria-label', `${dayOfWeekStr}, ${cellDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })} — available`);
         cell.addEventListener('click', () => selectCalendarDate(cell, dateStr, dayOfWeekStr, day));
+        cell.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            selectCalendarDate(cell, dateStr, dayOfWeekStr, day);
+          }
+        });
       } else {
         cell.classList.add('cell-disabled');
       }
@@ -289,12 +300,22 @@
         `;
 
         if (!isBooked) {
-          item.addEventListener('click', () => {
+          const chooseSlot = () => {
             document.querySelectorAll('.slot-item-soft').forEach(el => el.classList.remove('selected'));
             item.classList.add('selected');
             formTimeSlot.value = slotTime;
             selectedSlotSummary.textContent = `${slotTime} (${dateStr})`;
             bookingForm.classList.remove('d-none');
+          };
+          item.setAttribute('role', 'button');
+          item.setAttribute('tabindex', '0');
+          item.setAttribute('aria-label', `${slotTime}, available`);
+          item.addEventListener('click', chooseSlot);
+          item.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              chooseSlot();
+            }
           });
         }
 
