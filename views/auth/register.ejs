@@ -25,24 +25,7 @@
     <% } %>
 
     <form action="/register" method="POST">
-      <div class="mb-3">
-        <label class="form-label small fw-semibold text-muted">Account Role <span class="text-danger">*</span></label>
-        <div class="row g-2">
-          <div class="col-6">
-            <input type="radio" class="btn-check" name="role" id="roleStudent" value="student" <%= (!formData.role || formData.role === 'student') ? 'checked' : '' %>>
-            <label class="btn btn-outline-secondary w-100 py-2 fw-semibold small" style="border-radius: 20px;" for="roleStudent">
-              <i class="bi bi-mortarboard me-1"></i> Student
-            </label>
-          </div>
-          <div class="col-6">
-            <input type="radio" class="btn-check" name="role" id="roleFaculty" value="faculty" <%= (formData.role === 'faculty') ? 'checked' : '' %>>
-            <label class="btn btn-outline-secondary w-100 py-2 fw-semibold small" style="border-radius: 20px;" for="roleFaculty">
-              <i class="bi bi-person-video3 me-1"></i> Faculty
-            </label>
-          </div>
-        </div>
-      </div>
-
+    
       <div class="row g-3">
         <div class="col-md-6">
           <label class="form-label small fw-semibold text-muted" id="idLabel">Student ID Number <span class="text-danger">*</span></label>
@@ -112,24 +95,5 @@
     </div>
   </div>
 
-  <script>
-    const roleStudent = document.getElementById('roleStudent');
-    const roleFaculty = document.getElementById('roleFaculty');
-    const idLabel = document.getElementById('idLabel');
-    const idInput = document.getElementById('idInput');
-
-    function updateRoleLabels() {
-      if (roleFaculty.checked) {
-        idLabel.innerHTML = 'Faculty Employee ID <span class="text-danger">*</span>';
-        idInput.placeholder = 'e.g. PROF-2026-05';
-      } else {
-        idLabel.innerHTML = 'Student ID Number <span class="text-danger">*</span>';
-        idInput.placeholder = 'e.g. 2411971';
-      }
-    }
-    roleStudent.addEventListener('change', updateRoleLabels);
-    roleFaculty.addEventListener('change', updateRoleLabels);
-    updateRoleLabels();
-  </script>
 </body>
 </html>

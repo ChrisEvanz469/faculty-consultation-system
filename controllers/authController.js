@@ -62,8 +62,8 @@ exports.register = async (req, res) => {
     const { id_number, full_name, username, email, department, role, password, confirm_password } = req.body;
     const formData = { id_number, full_name, username, email, department, role };
 
-    if (!id_number || !full_name || !username || !email || !role || !password || !confirm_password) {
-      return res.render('auth/register', { error: 'Please fill in all required fields.', formData });
+    if (!id_number || !full_name || !username || !email || !password || !confirm_password) {      
+    return res.render('auth/register', { error: 'Please fill in all required fields.', formData });
     }
 
     const cleanEmail = email.trim().toLowerCase();
@@ -100,7 +100,7 @@ exports.register = async (req, res) => {
       username: username.trim().toLowerCase(),
       email: cleanEmail,
       password,
-      role: role === 'faculty' ? 'faculty' : 'student',
+      role: 'student',
       full_name: full_name.trim(),
       department: department ? department.trim() : 'College of Computer Studies'
     });
