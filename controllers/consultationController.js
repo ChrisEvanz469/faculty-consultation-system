@@ -230,10 +230,16 @@ exports.markNotificationsRead = async (req, res) => {
 
 exports.showPrintSlip = async (req, res) => {
   try {
-    const { ref } = req.params;
+       const { ref } = req.params;
+    const user = req.session.user;
     const consultation = await Consultation.getByReference(ref);
 
-    if (!consultation) {
+    const allowed = consultation && (
+      user.role === 'admin' ||
+      consultation.student_id === user.id ||
+      consultation.faculty_id === user.id
+    );
+    if (!allowed) {
       return res.status(404).send('Consultation slip not found.');
     }
 
