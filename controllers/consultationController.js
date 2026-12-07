@@ -187,18 +187,33 @@ exports.restoreConsultation = async (req, res) => {
 
 exports.submitReview = async (req, res) => {
   try {
-    const { consultation_id, faculty_id, rating, comment } = req.body;
+    const { consultation_id, rating, comment } = req.body;
     const student = req.session.user;
 
-    if (!consultation_id || !faculty_id || !rating) {
-      return res.status(400).send('Consultation ID, Faculty ID, and Rating are required.');
+    if (!consultation_id || !rating) {
+      return res.status(400).send('Consultation ID and Rating are required.');
     }
+
+    const score = Number(rating);
+    if (!Number.isInteger(score) || score < 1 || score > 5) {
+      return res.status(422).send('Rating must be a whole number from 1 to 5.');
+    }
+
+    const consultation = await Consultation.getById(consultation_id);
+    if (!consultation || consultation.student_id !== student.id) {
+      return res.status(403).send('403 Forbidden: You can only review your own consultations.');
+    }
+    if (consultation.status !== 'completed') {
+      return res.status(400).send('Only completed consultations can be reviewed.');
+    }
+
+    const faculty_id = consultation.faculty_id;
 
     await Review.create({
       consultation_id,
       faculty_id,
       student_id: student.id,
-      rating: parseInt(rating, 10),
+      rating: score,
       comment: comment || ''
     });
 
@@ -230,10 +245,16 @@ exports.markNotificationsRead = async (req, res) => {
 
 exports.showPrintSlip = async (req, res) => {
   try {
-    const { ref } = req.params;
+       const { ref } = req.params;
+    const user = req.session.user;
     const consultation = await Consultation.getByReference(ref);
 
-    if (!consultation) {
+    const allowed = consultation && (
+      user.role === 'admin' ||
+      consultation.student_id === user.id ||
+      consultation.faculty_id === user.id
+    );
+    if (!allowed) {
       return res.status(404).send('Consultation slip not found.');
     }
 
