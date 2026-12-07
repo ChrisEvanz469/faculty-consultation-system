@@ -397,7 +397,7 @@ Traces to    FR-6 (proposed), NFR-4 (proposed), TC-30
 Evidence     docs/evidence/TC-30-faculty-option.png, docs/evidence/TC-30-role-db.png, docs/evidence/TC-30-retest-no-role.png, docs/evidence/TC-30-retest-role-db.png
 Assigned     Jasmine Baldoza
 Status       Fixed (f67d463)
-Retest       07 Dec 2026, Pass (TC-30: no role choice on /register; new account tc_nino saved as student), Jasmine Baldoza
+Retest       07 Dec 2026, Pass (TC-30: no role choice on /register; new account tc_role2 saved as student), Jasmine Baldoza
 ```
 **Suggested fix:** Remove the role choice from register.ejs and always create role student; admins promote faculty from the admin dashboard.
 
@@ -590,5 +590,5 @@ Each retest repeats the steps of the original test case on the fix branch. Origi
 | TC-39 | DEF-014 | fix/DEF-014 | 6a8b936 | 07 Dec 2026 | Pass (retest): dashboard loads on a fresh install | docs/evidence/TC-39-retest-dashboard.png |
 | TC-18 | DEF-007 | fix/DEF-007-keyboard-calendar | 5dcce6e | 07 Dec 2026 | Pass (retest): keyboard-only booking created, focus visible | docs/evidence/TC-18-retest-focus.png |
 | TC-20 | DEF-016 | fix/DEF-007-keyboard-calendar | 5dcce6e | 07 Dec 2026 | Pass (retest): role=button and full-date aria-label | docs/evidence/TC-20-retest-a11y.png |
-| TC-30 | DEF-008 | fix/DEF-008-registration-role | f67d463 | 07 Dec 2026 | Pass (retest): no role choice; new account saved as student | docs/evidence/TC-30-retest-no-role.png, docs/evidence/TC-30-retest-role-db.png |
+| TC-30 | DEF-008 | fix/DEF-008-registration-role | f67d463 | 07 Dec 2026 | Pass (retest): no role choice on /register; new account tc_role2 saved as student | docs/evidence/TC-30-retest-no-role.png, docs/evidence/TC-30-retest-role-db.png |
 | TC-05 (related) | DEF-022 | fix/DEF-022-booked-slots-timezone | 3687c27 | 07 Dec 2026 | Pass (retest): booked slot shows Booked and cannot be chosen | docs/evidence/DEF-022-retest-booked.png |
