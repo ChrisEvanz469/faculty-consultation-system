@@ -1,13 +1,23 @@
 {
   "name": "faculty-consultation-system",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Web-based Faculty Consultation Booking and Management System",
+  "main": "app.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "start": "node app.js",
+    "test": "node --test"
   },
-  "keywords": [],
-  "author": "",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "faculty",
+    "consultation",
+    "nodejs",
+    "express",
+    "mysql"
+  ],
+  "author": "Cris Ivan Nual",
   "license": "ISC",
   "type": "commonjs",
   "dependencies": {
@@ -15,9 +25,13 @@
     "dotenv": "^18.0.7",
     "ejs": "^7.0.1",
     "express": "^5.3.0",
+    "express-mysql-session": "^3.0.3",
     "express-session": "^1.19.0",
     "mysql2": "^3.24.5",
     "passport": "^0.7.0",
     "passport-google-oauth20": "^2.0.0"
+  },
+  "overrides": {
+    "mysql2": "^3.24.5"
   }
 }

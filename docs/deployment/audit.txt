@@ -1,0 +1,27 @@
+﻿=== GIT HISTORY SECRET SCAN ===
+
++  clientSecret: process.env.GOOGLE_CLIENT_SECRET,
++}, async (accessToken, refreshToken, profile, done) => {
++      `INSERT INTO users (google_id, id_number, username, email, password_hash, role, full_name, department)
+       return res.render('auth/login', { error: 'Invalid username or password.', registered: false });
++    if (!user.password_hash) {
+     const isMatch = await User.verifyPassword(password, user.password_hash);
+       return res.render('auth/login', { error: 'Invalid username or password.', registered: false });
+     if (password !== confirm_password) {
+       return res.render('auth/register', { error: 'Passwords do not match. Please try again.', formData });
+       return res.render('auth/register', { error: 'Password must be at least 6 characters long.', formData });
+       password,
+@@ -77,6 +81,25 @@ Password for all accounts: password123
+         <label class="form-label small fw-semibold text-muted">Password</label>
+-          <input type="password" name="password" class="form-control sunken-input" placeholder="Enter password" required>
++          <input type="password" name="password" placeholder="Enter password" required>
+           <label class="form-label small fw-semibold text-muted">Password <span class="text-danger">*</span></label>
+-          <input type="password" name="password" class="form-control sunken-input" placeholder="At least 6 characters" required>
++            <input type="password" name="password" placeholder="At least 6 characters" required>
+           <label class="form-label small fw-semibold text-muted">Confirm Password <span class="text-danger">*</span></label>
+-          <input type="password" name="confirm_password" class="form-control sunken-input" placeholder="Re-type password" required>
+
+
+
+=== NPM AUDIT (HIGH+) ===
+found 0 vulnerabilities
