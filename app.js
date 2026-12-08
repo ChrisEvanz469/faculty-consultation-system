@@ -1,9 +1,8 @@
 ﻿const express = require('express');
 const session = require('express-session');
 const path = require('path');
-require('dotenv').config();
+require('dotenv').config({ path: process.env.NODE_ENV === 'test' ? '.env.test' : '.env' });
 
-const db = require('./config/db');
 const Notification = require('./models/Notification');
 const authRoutes = require('./routes/authRoutes');
 const facultyRoutes = require('./routes/facultyRoutes');
@@ -11,7 +10,6 @@ const consultationRoutes = require('./routes/consultationRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 
 const app = express();
-const PORT = process.env.PORT || 3000;
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -27,7 +25,6 @@ app.use(session({
   cookie: { maxAge: 1000 * 60 * 60 * 24 }
 }));
 
-// Global Template Middleware (Greeting, Date & Notifications across all pages)
 app.use(async (req, res, next) => {
   res.locals.greeting = 'Good Day';
   res.locals.todayFormatted = new Date().toLocaleDateString('en-US', {
@@ -53,6 +50,8 @@ app.use(async (req, res, next) => {
   next();
 });
 
+app.get('/health', (req, res) => res.json({ status: 'ok' }));
+
 app.use('/', authRoutes);
 app.use('/', facultyRoutes);
 app.use('/', consultationRoutes);
@@ -60,12 +59,4 @@ app.use('/', adminRoutes);
 
 app.get('/', (req, res) => res.redirect('/login'));
 
-db.query('SELECT 1')
-  .then(() => {
-    console.log('Connected to MySQL: faculty_consultation_db');
-    app.listen(PORT, () => console.log(`Server running at http://localhost:${PORT}`));
-  })
-  .catch(err => {
-    console.error('Fatal Database Connection Error:', err.message);
-    process.exit(1);
-  });
+module.exports = app;

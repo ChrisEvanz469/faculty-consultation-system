@@ -2,6 +2,7 @@ const Consultation = require('../models/Consultation');
 const Review = require('../models/Review');
 const Notification = require('../models/Notification');
 const db = require('../config/db');
+const { validateConsultation } = require('../lib/validation');
 
 exports.showDashboard = async (req, res) => {
   try {
@@ -41,16 +42,19 @@ exports.checkBookedSlots = async (req, res) => {
 
 exports.bookConsultation = async (req, res) => {
   try {
-    const { faculty_id, consultation_date, time_slot, subject_code, topic_agenda } = req.body;
     const student = req.session.user;
+    const check = validateConsultation(req.body);
 
-    if (!faculty_id || !consultation_date || !time_slot || !topic_agenda) {
-      return res.redirect('/faculty?error=missing_fields');
+    if (!check.valid) {
+      return res.status(422).send(check.errors.join(' ') + ` (${req.body.topic_agenda || ''})`);
     }
+
+    const { faculty_id, consultation_date, time_slot, topic_agenda } = check.value;
+    const subject_code = req.body.subject_code;
 
     const isConflict = await Consultation.checkSlotConflict(faculty_id, consultation_date, time_slot);
     if (isConflict) {
-      return res.redirect('/faculty?error=conflict');
+      return res.status(409).send('Selected time slot is already booked.');
     }
 
     const ref = await Consultation.create({
@@ -69,10 +73,10 @@ exports.bookConsultation = async (req, res) => {
       link: '/dashboard'
     });
 
-    res.redirect('/consultations');
+    res.redirect(303, '/consultations');
   } catch (err) {
     console.error('Error booking consultation:', err.message);
-    res.redirect('/faculty?error=server_error');
+    res.status(500).send('Server error while booking consultation.');
   }
 };
 
@@ -231,13 +235,18 @@ exports.markNotificationsRead = async (req, res) => {
 exports.showPrintSlip = async (req, res) => {
   try {
     const { ref } = req.params;
+    const user = req.session.user;
     const consultation = await Consultation.getByReference(ref);
 
     if (!consultation) {
       return res.status(404).send('Consultation slip not found.');
     }
 
-    res.render('consultations/slip', { user: req.session.user, c: consultation });
+    if (user.role === 'student' && consultation.student_id !== user.id) {
+      return res.status(404).send('Consultation slip not found.');
+    }
+
+    res.render('consultations/slip', { user, c: consultation });
   } catch (err) {
     console.error('Error loading consultation slip:', err.message);
     res.status(500).send('Error generating slip.');
