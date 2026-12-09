@@ -23,14 +23,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 const sessionStore = process.env.NODE_ENV === 'test'
   ? undefined
-  : new MySQLStore({
-      host: process.env.DB_HOST || 'localhost',
-      port: Number(process.env.DB_PORT || 3306),
-      user: process.env.DB_USER || 'root',
-      password: process.env.DB_PASSWORD || '',
-      database: process.env.DB_NAME || 'faculty_consultation_db',
-      ssl: process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : undefined
-    });
+  : new MySQLStore({}, db);
 
 if (process.env.NODE_ENV === 'production') {
   app.set('trust proxy', 1);
