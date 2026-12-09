@@ -1,30 +1,30 @@
 ﻿
-[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90mC:/xampp/htdocs/faculty-consultation-system[39m
+ RUN  v5.1.2 C:/xampp/htdocs/faculty-consultation-system
 
- [32mΓ£ô[39m tests/routes.test.js[2m > [22mpublic routes[2m > [22mGET /health reports ok[32m 63[2mms[22m[39m
- [32mΓ£ô[39m tests/routes.test.js[2m > [22manonymous access[2m > [22mredirects an anonymous user away from /consultations[32m 10[2mms[22m[39m
- [32mΓ£ô[39m tests/routes.test.js[2m > [22mPOST /consultations/book as student1[2m > [22mrejects an invalid topic_agenda with 422[32m 13[2mms[22m[39m
- [32mΓ£ô[39m tests/routes.test.js[2m > [22mPOST /consultations/book as student1[2m > [22mredirects with 303 after a valid booking[32m 17[2mms[22m[39m
- [32mΓ£ô[39m tests/routes.test.js[2m > [22mownership and roles[2m > [22mstudent2 cannot read student1 consultation slip CONS-TEST-0007[32m 117[2mms[22m[39m
- [32mΓ£ô[39m tests/routes.test.js[2m > [22mownership and roles[2m > [22mstudent1 can read their own consultation slip CONS-TEST-0007[32m 126[2mms[22m[39m
- [32mΓ£ô[39m tests/routes.test.js[2m > [22mownership and roles[2m > [22ma student is refused the /admin/dashboard page with 403[32m 114[2mms[22m[39m
- [32mΓ£ô[39m tests/routes.test.js[2m > [22mownership and roles[2m > [22madmin can open /admin/dashboard[32m 120[2mms[22m[39m
- [32mΓ£ô[39m tests/validation.test.js[2m > [22mvalidateConsultation[2m > [22maccepts a valid consultation booking[32m 3[2mms[22m[39m
- [32mΓ£ô[39m tests/validation.test.js[2m > [22mvalidateConsultation[2m > [22mrejects missing faculty_id[32m 0[2mms[22m[39m
- [32mΓ£ô[39m tests/validation.test.js[2m > [22mvalidateConsultation[2m > [22mrejects missing consultation_date[32m 0[2mms[22m[39m
- [32mΓ£ô[39m tests/validation.test.js[2m > [22mvalidateConsultation[2m > [22mrejects missing time_slot[32m 0[2mms[22m[39m
- [32mΓ£ô[39m tests/validation.test.js[2m > [22mvalidateConsultation[2m > [22mtopic_agenda of 4 characters (below minimum) -> valid: false[32m 0[2mms[22m[39m
- [32mΓ£ô[39m tests/validation.test.js[2m > [22mvalidateConsultation[2m > [22mtopic_agenda of 5 characters (exact minimum) -> valid: true[32m 0[2mms[22m[39m
- [32mΓ£ô[39m tests/validation.test.js[2m > [22mvalidateConsultation[2m > [22mtopic_agenda of 255 characters (exact maximum) -> valid: true[32m 0[2mms[22m[39m
- [32mΓ£ô[39m tests/validation.test.js[2m > [22mvalidateConsultation[2m > [22mtopic_agenda of 256 characters (above maximum) -> valid: false[32m 0[2mms[22m[39m
- [32mΓ£ô[39m tests/validation.test.js[2m > [22mvalidateConsultation[2m > [22mrejects an empty topic_agenda[32m 1[2mms[22m[39m
- [32mΓ£ô[39m tests/validation.test.js[2m > [22mvalidateConsultation[2m > [22mrejects a topic_agenda with only spaces[32m 0[2mms[22m[39m
- [32mΓ£ô[39m tests/validation.test.js[2m > [22mvalidateConsultation[2m > [22mtrims surrounding whitespace before measuring[32m 0[2mms[22m[39m
- [32mΓ£ô[39m tests/validation.test.js[2m > [22mvalidateConsultation[2m > [22maccepts ├▒ and apostrophes[32m 0[2mms[22m[39m
- [32mΓ£ô[39m tests/validation.test.js[2m > [22mvalidateConsultation[2m > [22mhandles a missing body without throwing[32m 0[2mms[22m[39m
+ ✓ tests/routes.test.js > public routes > GET /health reports ok 62ms
+ ✓ tests/routes.test.js > anonymous access > redirects an anonymous user away from /consultations 11ms
+ ✓ tests/routes.test.js > POST /consultations/book as student1 > rejects an invalid topic_agenda with 422 13ms
+ ✓ tests/routes.test.js > POST /consultations/book as student1 > redirects with 303 after a valid booking 20ms
+ ✓ tests/routes.test.js > ownership and roles > student2 cannot read student1 consultation slip CONS-TEST-0007 123ms
+ ✓ tests/routes.test.js > ownership and roles > student1 can read their own consultation slip CONS-TEST-0007 126ms
+ ✓ tests/routes.test.js > ownership and roles > a student is refused the /admin/dashboard page with 403 117ms
+ ✓ tests/routes.test.js > ownership and roles > admin can open /admin/dashboard 130ms
+ ✓ tests/validation.test.js > validateConsultation > accepts a valid consultation booking 4ms
+ ✓ tests/validation.test.js > validateConsultation > rejects missing faculty_id 0ms
+ ✓ tests/validation.test.js > validateConsultation > rejects missing consultation_date 0ms
+ ✓ tests/validation.test.js > validateConsultation > rejects missing time_slot 0ms
+ ✓ tests/validation.test.js > validateConsultation > topic_agenda of 4 characters (below minimum) -> valid: false 0ms
+ ✓ tests/validation.test.js > validateConsultation > topic_agenda of 5 characters (exact minimum) -> valid: true 0ms
+ ✓ tests/validation.test.js > validateConsultation > topic_agenda of 255 characters (exact maximum) -> valid: true 0ms
+ ✓ tests/validation.test.js > validateConsultation > topic_agenda of 256 characters (above maximum) -> valid: false 0ms
+ ✓ tests/validation.test.js > validateConsultation > rejects an empty topic_agenda 1ms
+ ✓ tests/validation.test.js > validateConsultation > rejects a topic_agenda with only spaces 0ms
+ ✓ tests/validation.test.js > validateConsultation > trims surrounding whitespace before measuring 0ms
+ ✓ tests/validation.test.js > validateConsultation > accepts ñ and apostrophes 0ms
+ ✓ tests/validation.test.js > validateConsultation > handles a missing body without throwing 0ms
 
-[2m Test Files [22m [1m[32m2 passed[39m[22m[90m (2)[39m
-[2m      Tests [22m [1m[32m21 passed[39m[22m[90m (21)[39m
-[2m   Start at [22m 17:28:10
-[2m   Duration [22m 2.46s[2m (tests 56%, import 40%, worker 3%, transform 1%)[22m
+ Test Files  2 passed (2)
+      Tests  21 passed (21)
+   Start at  22:55:10
+   Duration  2.62s (tests 55%, import 42%, worker 2%, transform 1%)
 
