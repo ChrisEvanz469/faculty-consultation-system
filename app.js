@@ -1,5 +1,6 @@
 ﻿const express = require('express');
 const session = require('express-session');
+const MySQLStore = require('express-mysql-session')(session);
 const path = require('path');
 require('dotenv').config({ path: process.env.NODE_ENV === 'test' ? '.env.test' : '.env' });
 
@@ -18,11 +19,26 @@ app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 
+const sessionStore = process.env.NODE_ENV === 'test'
+  ? undefined
+  : new MySQLStore({}, db);
+
+if (process.env.NODE_ENV === 'production') {
+  app.set('trust proxy', 1);
+}
+
 app.use(session({
+  store: sessionStore,
+  name: 'sid',
   secret: process.env.SESSION_SECRET || 'faculty_consultation_secret_2026',
   resave: false,
   saveUninitialized: false,
-  cookie: { maxAge: 1000 * 60 * 60 * 24 }
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 1000 * 60 * 60 * 24
+  }
 }));
 
 app.use(async (req, res, next) => {
