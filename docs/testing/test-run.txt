@@ -1,0 +1,30 @@
+﻿
+ RUN  v5.1.2 C:/xampp/htdocs/faculty-consultation-system
+
+ ✓ tests/routes.test.js > public routes > GET /health reports ok 62ms
+ ✓ tests/routes.test.js > anonymous access > redirects an anonymous user away from /consultations 11ms
+ ✓ tests/routes.test.js > POST /consultations/book as student1 > rejects an invalid topic_agenda with 422 13ms
+ ✓ tests/routes.test.js > POST /consultations/book as student1 > redirects with 303 after a valid booking 20ms
+ ✓ tests/routes.test.js > ownership and roles > student2 cannot read student1 consultation slip CONS-TEST-0007 123ms
+ ✓ tests/routes.test.js > ownership and roles > student1 can read their own consultation slip CONS-TEST-0007 126ms
+ ✓ tests/routes.test.js > ownership and roles > a student is refused the /admin/dashboard page with 403 117ms
+ ✓ tests/routes.test.js > ownership and roles > admin can open /admin/dashboard 130ms
+ ✓ tests/validation.test.js > validateConsultation > accepts a valid consultation booking 4ms
+ ✓ tests/validation.test.js > validateConsultation > rejects missing faculty_id 0ms
+ ✓ tests/validation.test.js > validateConsultation > rejects missing consultation_date 0ms
+ ✓ tests/validation.test.js > validateConsultation > rejects missing time_slot 0ms
+ ✓ tests/validation.test.js > validateConsultation > topic_agenda of 4 characters (below minimum) -> valid: false 0ms
+ ✓ tests/validation.test.js > validateConsultation > topic_agenda of 5 characters (exact minimum) -> valid: true 0ms
+ ✓ tests/validation.test.js > validateConsultation > topic_agenda of 255 characters (exact maximum) -> valid: true 0ms
+ ✓ tests/validation.test.js > validateConsultation > topic_agenda of 256 characters (above maximum) -> valid: false 0ms
+ ✓ tests/validation.test.js > validateConsultation > rejects an empty topic_agenda 1ms
+ ✓ tests/validation.test.js > validateConsultation > rejects a topic_agenda with only spaces 0ms
+ ✓ tests/validation.test.js > validateConsultation > trims surrounding whitespace before measuring 0ms
+ ✓ tests/validation.test.js > validateConsultation > accepts ñ and apostrophes 0ms
+ ✓ tests/validation.test.js > validateConsultation > handles a missing body without throwing 0ms
+
+ Test Files  2 passed (2)
+      Tests  21 passed (21)
+   Start at  22:55:10
+   Duration  2.62s (tests 55%, import 42%, worker 2%, transform 1%)
+
