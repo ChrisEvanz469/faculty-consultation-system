@@ -106,7 +106,15 @@ exports.updateStatus = async (req, res) => {
       return res.status(400).send('Consultation ID and status are required.');
     }
 
-    await Consultation.updateStatus(consultation_id, status, faculty_notes);
+       const allowed = ['pending', 'confirmed', 'completed', 'rejected', 'cancelled'];
+    if (!allowed.includes(status)) {
+      return res.status(400).send('Invalid status.');
+    }
+
+    const updated = await Consultation.updateStatus(consultation_id, status, faculty_notes, faculty.id, faculty.role);
+    if (!updated) {
+      return res.status(403).send('403 Forbidden: You cannot change this consultation.');
+    }
 
     const [cRows] = await db.query('SELECT reference_no, student_id FROM consultations WHERE id = ?', [consultation_id]);
     if (cRows && cRows[0]) {
