@@ -1,8 +1,8 @@
 ﻿:root {
   --canvas-bg: #f4f8fc;
   --surface-card: #ffffff;
-  --primary-color: #a9ceef;
-  --primary-gradient: linear-gradient(135deg, #688cb1 0%, #7b8e9f 55%, #719abd 100%);
+  --primary-color: #1d6fb8;
+  --primary-gradient: linear-gradient(135deg, #1558a0 0%, #1d6fb8 55%, #2a7bc8 100%);
   --primary-hover: #124578;
   --text-dark: #0f172a;
   --text-muted: #64748b;
