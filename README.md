@@ -2,7 +2,7 @@
 
 A centralized web-based scheduling platform that optimizes academic consultation management by enabling structured appointment booking, real-time availability tracking, and consultation verification for Students, Faculty, and Administrators.
 
-Live URL: https://github.com/ChrisEvanz469/faculty-consultation-system
+Live URL: https://faculty-consultation-system-cobk.onrender.com
 
 Project Contributors (Group 8)
 
