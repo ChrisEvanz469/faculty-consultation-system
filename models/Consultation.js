@@ -89,9 +89,15 @@ class Consultation {
     return rows[0] || null;
   }
 
-  static async updateStatus(id, status, faculty_notes) {
-    const sql = `UPDATE consultations SET status = ?, faculty_notes = ? WHERE id = ?`;
-    await db.query(sql, [status, faculty_notes || null, id]);
+  static async updateStatus(id, status, faculty_notes, userId, role) {
+    let sql = 'UPDATE consultations SET status = ?, faculty_notes = ? WHERE id = ?';
+    const params = [status, faculty_notes || null, id];
+    if (role !== 'admin') {
+      sql += ' AND faculty_id = ?';
+      params.push(userId);
+    }
+    const [result] = await db.query(sql, params);
+    return result.affectedRows > 0;
   }
 
   // Soft Delete (Archive instead of permanent DELETE)
