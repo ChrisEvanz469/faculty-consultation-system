@@ -28,12 +28,18 @@ exports.showBookingPage = async (req, res) => {
     const faculty = await Faculty.getById(req.params.id);
     if (!faculty) return res.status(404).send('Faculty member not found.');
 
-    const bookedConsultations = await Consultation.getByFaculty(faculty.id);
+    const rows = await Consultation.getByFaculty(faculty.id);
+    // Send only what the calendar needs: no names, IDs, e-mails or agendas.
+    const slotsOnly = rows.map(c => ({
+      consultation_date: c.consultation_date,
+      time_slot: c.time_slot,
+      status: c.status
+    }));
 
     res.render('faculty/book', {
       user: req.session.user,
       f: faculty,
-      bookedConsultations: JSON.stringify(bookedConsultations)
+      bookedConsultations: JSON.stringify(slotsOnly).replace(/</g, '\\u003c')
     });
   } catch (err) {
     console.error('Error loading booking profile:', err.message);
